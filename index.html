@@ -122,9 +122,17 @@
   .modal .row .btn{flex:1;text-align:center}
 
   .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);
-    background:#2b333d;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;
-    transition:opacity .25s;pointer-events:none;z-index:50;white-space:nowrap}
+    background:#2b333d;color:#fff;padding:10px 16px;border-radius:22px;font-size:13px;opacity:0;
+    transition:opacity .25s;pointer-events:none;z-index:50;white-space:nowrap;
+    display:flex;align-items:center;gap:14px;max-width:92vw}
   .toast.show{opacity:1}
+  .toast.act{pointer-events:auto}
+  .toast button{background:none;border:none;color:var(--accent);font-size:13px;font-weight:700;
+    font-family:inherit;padding:0;cursor:pointer;flex:none}
+  .seg[data-id]{cursor:pointer}
+  .seg[data-id]:active{background:rgba(255,255,255,.03)}
+  .reuse{border:1px solid #3a434f;background:none;color:#9aa0a6;font-size:11.5px;
+    border-radius:8px;padding:4px 9px;font-family:inherit;cursor:pointer;flex:none}
 
   .view{display:none}
   .view.active{display:block}
@@ -204,6 +212,7 @@
   <div class="card">
     <div class="big" id="statTotal">0<small>小时</small></div>
     <div class="sub" id="statSub">—</div>
+    <div class="sub" id="statCover" style="margin-top:6px"></div>
   </div>
 
   <div class="h1">各类型占比 · 点一行展开细分</div>
@@ -230,7 +239,7 @@
 <!-- 补记 -->
 <div class="mask" id="mask">
   <div class="modal">
-    <h3>补记一段时间</h3>
+    <h3 id="mTitle">补记一段时间</h3>
     <div class="fld"><label>日期</label><input type="date" id="mDate"></div>
     <div class="fld"><label>类别</label><select id="mCat"></select></div>
     <div class="fld"><label>细分（可选）</label><select id="mSub"></select></div>
@@ -262,7 +271,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct" style="display:none">撤销</button></div>
 
 <script>
 (function(){
@@ -289,6 +298,7 @@ var persisted = null;
 var segs = [];
 var lastSub = {};
 var activeCat = null;
+var editingId = null;
 var expanded = {};
 var WEEK = "日一二三四五六";
 var RANGE = "today";
@@ -343,12 +353,31 @@ function durShort(ms){
   return h+":"+pad(mm);
 }
 function hours(ms){ return (ms/3600000).toFixed(1); }
-function toast(msg){
+function toast(msg, undoFn){
   var t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
+  var act = document.getElementById("toastAct");
+  document.getElementById("toastMsg").textContent = msg;
   clearTimeout(toast._t);
-  toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  if(undoFn){
+    act.style.display = "";
+    act.onclick = function(){
+      act.style.display = "none";
+      t.classList.remove("show","act");
+      clearTimeout(toast._t);
+      undoFn();
+    };
+    t.classList.add("act");
+    toast._t = setTimeout(function(){
+      t.classList.remove("show","act");
+      act.style.display = "none";
+    }, 5000);
+  }else{
+    act.style.display = "none";
+    act.onclick = null;
+    t.classList.remove("act");
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+  t.classList.add("show");
 }
 
 /* ---------- 数据 ---------- */
@@ -393,16 +422,31 @@ function stopSeg(){
   save(); render(); toast("已结束："+cur.c);
 }
 function delSeg(id){
-  if(!confirm("删除这条记录？")) return;
-  segs = segs.filter(function(x){ return x.id !== id; });
+  var idx = -1;
+  for(var i=0;i<segs.length;i++){ if(segs[i].id === id){ idx = i; break; } }
+  if(idx < 0) return;
+  var removed = segs[idx];
+  segs.splice(idx, 1);
   save(); render();
+  toast("已删除：" + removed.c + (removed.sc ? " · "+removed.sc : ""), function(){
+    segs.splice(Math.min(idx, segs.length), 0, removed);
+    save(); render();
+    toast("已恢复");
+  });
+}
+function applyReuse(s, e, c, sc){
+  segs.push({ id: Date.now()+"-"+Math.random().toString(36).slice(2,7), s: s, e: e, c: c, sc: sc || null });
+  segs.sort(function(a,b){ return a.s - b.s; });
+  save(); render();
+  var g = gapCount();
+  toast(g ? ("已填 · 还有 "+g+" 处空档") : "已填 · 今天没有空档了");
 }
 
 /* ---------- 顶部 ---------- */
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v7";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v8";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
@@ -492,13 +536,14 @@ function dayGaps(){
     arr.push({ s: Math.max(x.s,t0), e: Math.min(e,now), x: x });
   });
   arr.sort(function(a,b){ return a.s - b.s; });
-  var items = [], cursor = t0;
+  var items = [], cursor = t0, lastSeg = null;
   arr.forEach(function(it){
-    if(it.s - cursor >= GAP) items.push({ gap:true, s:cursor, e:it.s });
+    if(it.s - cursor >= GAP) items.push({ gap:true, s:cursor, e:it.s, prev:lastSeg });
     items.push({ gap:false, s:it.s, e:it.e, x:it.x });
+    lastSeg = it.x;
     if(it.e > cursor) cursor = it.e;
   });
-  if(now - cursor >= GAP) items.push({ gap:true, s:cursor, e:now });
+  if(now - cursor >= GAP) items.push({ gap:true, s:cursor, e:now, prev:lastSeg });
   return items;
 }
 function gapCount(){
@@ -513,18 +558,23 @@ function renderToday(){
   var now = Date.now(), html = "";
   items.forEach(function(it){
     if(it.gap){
+      var re = "";
+      if(it.prev){
+        re = '<button class="reuse" data-reuse="'+it.s+','+it.e+','+it.prev.c+','+(it.prev.sc||"")+'">沿用</button>';
+      }
       html += '<div class="seg gap">'
         + '<span class="sw" style="background:transparent;border:1px dashed #5a6472"></span>'
         + '<span class="t">'+hhmm(it.s)+"–"+hhmm(it.e)+'</span>'
         + '<span class="n">未记录</span>'
         + '<span class="d">'+dur(it.e-it.s)+'</span>'
+        + re
         + '<button class="x" data-gap="'+it.s+','+it.e+'" style="color:#c9a227;font-size:19px">＋</button>'
         + '</div>';
       return;
     }
     var x = it.x, live = x.e === null;
     var e = live ? now : x.e;
-    html += '<div class="seg">'
+    html += '<div class="seg" data-id="'+x.id+'">'
       + '<span class="sw" style="background:'+(COLOR[x.c]||"#888")+'"></span>'
       + '<span class="t">'+hhmm(x.s)+"–"+(live ? "现在" : hhmm(x.e))+'</span>'
       + '<span class="n">'+x.c+(x.sc ? ' <small>· '+x.sc+'</small>' : "")
@@ -535,12 +585,29 @@ function renderToday(){
   });
   box.innerHTML = html;
   Array.prototype.forEach.call(box.querySelectorAll(".x[data-id]"), function(b){
-    b.onclick = function(){ delSeg(b.getAttribute("data-id")); };
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      delSeg(b.getAttribute("data-id"));
+    };
   });
   Array.prototype.forEach.call(box.querySelectorAll(".x[data-gap]"), function(b){
-    b.onclick = function(){
+    b.onclick = function(ev){
+      ev.stopPropagation();
       var p = b.getAttribute("data-gap").split(",");
       openAdd({ s: +p[0], e: +p[1] });
+    };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll(".reuse"), function(b){
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      var p = b.getAttribute("data-reuse").split(",");
+      applyReuse(+p[0], +p[1], p[2], p[3] || null);
+    };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll(".seg[data-id]"), function(row){
+    row.onclick = function(ev){
+      if(ev.target.tagName === "BUTTON") return;
+      openEdit(row.getAttribute("data-id"));
     };
   });
 }
@@ -595,10 +662,30 @@ function renderStats(){
   var b = rangeBounds(), from = b[0], to = b[1];
   var st = computeStats(from, to);
   var dayCount = Math.max(1, Math.round((to - from) / DAY));
+  var nowTs = Date.now();
+  var elapsed = Math.max(0, Math.min(to, nowTs) - from);
+
+  var prevFrom = from - (to - from);
+  var prevTotal = computeStats(prevFrom, Math.min(prevFrom + elapsed, from)).total;
+  var diff = st.total - prevTotal;
+  var diffTxt = (diff >= 0 ? "+" : "−") + hours(Math.abs(diff)) + "h";
 
   document.getElementById("statTotal").innerHTML = hours(st.total) + "<small>小时</small>";
   document.getElementById("statSub").textContent =
-    "共 " + dayCount + " 天 · 平均每天 " + hours(st.total / dayCount) + " 小时";
+    "共 " + dayCount + " 天 · 平均每天 " + hours(st.total / dayCount) + " 小时 · 较上期 " + diffTxt;
+
+  var coverEl = document.getElementById("statCover");
+  if(elapsed <= 0 || st.total <= 0){
+    coverEl.innerHTML = "";
+  }else{
+    var pct = st.total / elapsed * 100;
+    var col = pct >= 80 ? "#3ddc84" : (pct >= 50 ? "#e0b341" : "#ff8f8f");
+    var note = pct >= 80 ? "记录较完整"
+             : (pct >= 50 ? "有未记录时段" : "记录不完整，占比仅供参考");
+    coverEl.innerHTML = '<span style="color:'+col+'">覆盖率 '+Math.round(pct)+'%</span>'
+      + ' · 已记录 '+hours(st.total)+'h / 覆盖时段 '+hours(elapsed)+'h'
+      + ' · <span style="color:'+col+'">'+note+'</span>';
+  }
 
   var box = document.getElementById("statCats");
   if(st.total <= 0){
@@ -695,6 +782,8 @@ function fillSubSelect(cat, keep){
   sel.value = keep || "";
 }
 function openAdd(pref){
+  editingId = null;
+  document.getElementById("mTitle").textContent = "补记一段时间";
   var s, e;
   if(pref){ s = pref.s; e = pref.e; }
   else { e = Date.now(); s = e - 3600000; }
@@ -706,7 +795,25 @@ function openAdd(pref){
   fillSubSelect(sel.value, lastSub[sel.value]);
   mask.classList.add("show");
 }
-function closeAdd(){ mask.classList.remove("show"); }
+function openEdit(id){
+  var x = null;
+  for(var i=0;i<segs.length;i++){ if(segs[i].id === id){ x = segs[i]; break; } }
+  if(!x) return;
+  editingId = id;
+  activeCat = x.c;
+  document.getElementById("mTitle").textContent = "编辑这条记录";
+  document.getElementById("mDate").value = ymd(x.s);
+  document.getElementById("mStart").value = hhmm(x.s);
+  document.getElementById("mEnd").value = hhmm(x.e === null ? Date.now() : x.e);
+  document.getElementById("mCat").value = x.c;
+  fillSubSelect(x.c, x.sc || "");
+  mask.classList.add("show");
+}
+function closeAdd(){
+  mask.classList.remove("show");
+  editingId = null;
+  document.getElementById("mTitle").textContent = "补记一段时间";
+}
 function saveAdd(){
   var dt = document.getElementById("mDate").value;
   var stv = document.getElementById("mStart").value;
@@ -719,13 +826,25 @@ function saveAdd(){
   var s = new Date(+p[0], +p[1]-1, +p[2], +a[0], +a[1], 0, 0).getTime();
   var e = new Date(+p[0], +p[1]-1, +p[2], +b[0], +b[1], 0, 0).getTime();
   if(e <= s) e += DAY;
+  if(sub) lastSub[cat] = sub;
+
+  if(editingId){
+    var target = null;
+    for(var i=0;i<segs.length;i++){ if(segs[i].id === editingId){ target = segs[i]; break; } }
+    editingId = null;
+    if(target){
+      target.s = s; target.e = e; target.c = cat; target.sc = sub || null;
+      segs.sort(function(x,y){ return x.s - y.s; });
+      save(); closeAdd(); render(); toast("已保存修改");
+      return;
+    }
+  }
 
   var cur = openSeg();
   if(cur && s > cur.s && s <= Date.now()){ cur.e = s; }
 
   segs.push({ id: Date.now()+"-"+Math.random().toString(36).slice(2,7), s: s, e: e, c: cat, sc: sub || null });
   segs.sort(function(x,y){ return x.s - y.s; });
-  if(sub) lastSub[cat] = sub;
   save(); closeAdd(); render();
   var g = gapCount();
   toast(g ? ("已补记 · 还有 "+g+" 处空档") : "已补记 · 今天没有空档了");
