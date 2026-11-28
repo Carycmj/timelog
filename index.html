@@ -16,6 +16,14 @@
   html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
   body{padding:14px 14px calc(28px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;}
+  .topbar{display:flex;align-items:flex-end;justify-content:space-between;margin:0 2px 10px;}
+  .date-main{font-size:20px;font-weight:700;letter-spacing:.3px}
+  .date-sub{font-size:12px;color:var(--dim);margin-top:3px}
+  .clock{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .status{font-size:12px;color:var(--dim);margin:0 2px 13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .status .ok{color:#3ddc84;font-size:14px;line-height:1}
+  .status .bad{color:#ff8f8f}
+  .status b{color:var(--txt);font-weight:600}
   .h1{font-size:15px;font-weight:600;letter-spacing:.5px;color:var(--dim);margin:0 0 10px 2px;}
   .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid var(--line);}
   /* 当前 */
@@ -71,6 +79,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
+
+<div class="topbar">
+  <div>
+    <div class="date-main" id="dateMain">—</div>
+    <div class="date-sub" id="dateSub">—</div>
+  </div>
+  <div class="clock" id="clockNow">--:--</div>
+</div>
+<div class="status" id="storeStatus"></div>
 
 <div class="h1">现在在做什么</div>
 <div class="card">
@@ -168,27 +185,39 @@ CATS.forEach(function(x){ COLOR[x.n] = x.c; });
 
 var KEY = "tlog.v1";
 var canStore = true;
+var saveOk = false;
+var lastSaveTs = null;
 var state = { segs: [] };
+var WEEK = "日一二三四五六";
 
 /* ---------- 存储 ---------- */
 function load(){
   try{
+    localStorage.setItem("__probe__", "1");
+    localStorage.removeItem("__probe__");
     var raw = localStorage.getItem(KEY);
     if(raw){
       var o = JSON.parse(raw);
       if(o && o.segs) state.segs = o.segs;
     }
+    lastSaveTs = raw ? localStorage.getItem(KEY + ".t") : null;
+    lastSaveTs = lastSaveTs ? +lastSaveTs : null;
   }catch(e){
     canStore = false;
     document.getElementById("storageHint").textContent =
-      "⚠ 当前打开方式不支持自动保存。请用 Chrome 通过网址打开，或点浏览器菜单里的『下载』保存后再打开。";
+      "⚠ 当前打开方式不支持自动保存。请用 Chrome 打开线上网址（carycmj.github.io/timelog/）。";
   }
 }
 function save(){
   if(!canStore) return;
-  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
-  catch(e){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(state));
+    lastSaveTs = Date.now();
+    localStorage.setItem(KEY + ".t", String(lastSaveTs));
+    saveOk = true;
+  }catch(e){
     canStore = false;
+    saveOk = false;
     toast("保存失败：存储空间不可用");
   }
 }
@@ -198,6 +227,10 @@ function pad(n){ return n<10 ? "0"+n : ""+n; }
 function hhmm(ts){ var d=new Date(ts); return pad(d.getHours())+":"+pad(d.getMinutes()); }
 function ymd(ts){ var d=new Date(ts); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function startOfDay(ts){ var d=new Date(ts); d.setHours(0,0,0,0); return d.getTime(); }
+function fmtDateCN(ts){
+  var d = new Date(ts);
+  return (d.getMonth()+1) + "月" + d.getDate() + "日 周" + WEEK[d.getDay()];
+}
 function dur(ms){
   var m = Math.round(ms/60000);
   var h = Math.floor(m/60), mm = m%60;
@@ -342,9 +375,10 @@ function renderList(){
 
   var html = "";
   order.slice(0, 14).forEach(function(k, gi){
-    var label = k;
-    if(gi === 0 && k === ymd(now)) label = "今天";
-    else if(k === ymd(now - 86400000)) label = "昨天";
+    var first = groups[k][0];
+    var label = fmtDateCN(first.s);
+    if(k === ymd(now)) label = "今天 · " + label;
+    else if(k === ymd(now - 86400000)) label = "昨天 · " + label;
     html += '<div class="day" style="margin-top:' + (gi?14:0) + 'px">' + label + '</div>';
     groups[k].sort(function(a,b){ return a.s - b.s; }).forEach(function(x){
       var e = x.e === null ? now : x.e;
@@ -364,8 +398,29 @@ function renderList(){
   });
 }
 
+function renderMeta(){
+  var now = new Date();
+  document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
+  document.getElementById("dateSub").textContent = now.getFullYear() + "年 · 时间记录";
+  document.getElementById("clockNow").textContent =
+    pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+
+  var el = document.getElementById("storeStatus");
+  if(!canStore){
+    el.innerHTML = '<span class="bad">⚠ 数据无法保存，请用 Chrome 打开网址版</span>';
+    return;
+  }
+  var n = state.segs.length;
+  var tail = "";
+  if(lastSaveTs){
+    var d = new Date(lastSaveTs);
+    tail = ' · 最近 ' + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  el.innerHTML = '<span class="ok">●</span> 已保存到本机 · 共 <b>' + n + '</b> 条记录' + tail;
+}
+
 function render(){
-  renderNow(); renderGrid(); renderSummary(); renderList();
+  renderMeta(); renderNow(); renderGrid(); renderSummary(); renderList();
 }
 
 /* ---------- 补记 ---------- */
@@ -483,7 +538,7 @@ function init(){
   bakMask.addEventListener("click", function(e){ if(e.target === bakMask) bakMask.classList.remove("show"); });
 
   render();
-  setInterval(function(){ renderNow(); renderSummary(); }, 1000);
+  setInterval(function(){ renderMeta(); renderNow(); renderSummary(); }, 1000);
 }
 init();
 
