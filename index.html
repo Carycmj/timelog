@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -282,6 +282,7 @@ function catDef(n){ for(var i=0;i<CATS.length;i++){ if(CATS[i].n===n) return CAT
 var KEY = "tlog.v1";
 var canStore = true;
 var lastSaveTs = null;
+var persisted = null;
 var segs = [];
 var lastSub = {};
 var activeCat = null;
@@ -398,7 +399,7 @@ function delSeg(id){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v5";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v6";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
@@ -412,7 +413,10 @@ function renderMeta(){
     var d = new Date(lastSaveTs);
     tail = " · 最近 "+pad(d.getHours())+":"+pad(d.getMinutes());
   }
-  el.innerHTML = '<span class="ok">●</span> 已保存到本机 · 共 <b>'+segs.length+'</b> 条'+tail;
+  var guard = "";
+  if(persisted === true) guard = ' · <span style="color:#3ddc84">存储保护 ✓</span>';
+  else if(persisted === false) guard = ' · <span style="color:#e0b341">存储保护未开启</span>';
+  el.innerHTML = '<span class="ok">●</span> 已保存到本机 · 共 <b>'+segs.length+'</b> 条'+tail+guard;
 }
 
 /* ---------- 记录页 ---------- */
@@ -718,6 +722,20 @@ function exportCSV(){
 /* ---------- 启动 ---------- */
 function init(){
   load();
+
+  // 申请「持久存储」，让 Chrome 在空间紧张时优先不回收本页数据
+  try{
+    if(navigator.storage && navigator.storage.persisted){
+      navigator.storage.persisted().then(function(v){
+        if(v){ persisted = true; renderMeta(); return; }
+        if(navigator.storage.persist){
+          navigator.storage.persist().then(function(ok){
+            persisted = !!ok; renderMeta();
+          }).catch(function(){ persisted = false; renderMeta(); });
+        }else{ persisted = false; renderMeta(); }
+      }).catch(function(){});
+    }
+  }catch(e){}
 
   var sel = document.getElementById("mCat");
   CATS.forEach(function(c){
