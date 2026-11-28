@@ -401,7 +401,7 @@ function renderList(){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear() + "年 · 时间记录";
+  document.getElementById("dateSub").textContent = now.getFullYear() + "年 · v3";
   document.getElementById("clockNow").textContent =
     pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
 
