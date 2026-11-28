@@ -30,10 +30,9 @@
   .h1{font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--dim);margin:0 0 9px 2px;}
   .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid var(--line);}
 
-  /* 当前 */
   .now{display:flex;align-items:center;gap:14px;}
   .now .dot{width:14px;height:14px;border-radius:50%;flex:none}
-  .now-cat{font-size:24px;font-weight:700;line-height:1.15}
+  .now-cat{font-size:23px;font-weight:700;line-height:1.15}
   .now-sub{font-size:13px;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums}
   .now-right{margin-left:auto}
   .btn{border:none;border-radius:11px;padding:10px 14px;font-size:14px;font-weight:600;
@@ -41,32 +40,38 @@
   .btn:active{opacity:.6}
   .btn-stop{background:#3a2226;color:#ff8f8f}
 
-  /* 类别 */
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
   .cat{position:relative;border:none;border-radius:14px;padding:16px 4px 13px;font-size:14px;font-weight:600;
     color:#fff;cursor:pointer;font-family:inherit;line-height:1.2;overflow:hidden;transition:transform .08s;}
   .cat:active{transform:scale(.95)}
   .cat.on{outline:2px solid #fff;outline-offset:-3px}
   .cat .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.85)}
 
-  /* 操作行 */
+  .sublabel{font-size:11.5px;color:var(--dim);margin:0 2px 7px;display:flex;justify-content:space-between}
+  .subrow{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .subchip{padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:600;
+    background:var(--card);border:1px solid var(--line);color:var(--dim);cursor:pointer;font-family:inherit}
+  .subchip:active{opacity:.6}
+  .subchip.on{color:#fff;border-color:transparent}
+  .subwrap{display:none}
+  .subwrap.show{display:block}
+
   .acts{display:flex;gap:8px;margin-bottom:14px}
   .act{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:11px;
     padding:11px 4px;font-size:12.5px;color:var(--txt);cursor:pointer;font-family:inherit}
   .act:active{opacity:.6}
 
-  /* 列表 */
   .day{margin:0 0 6px;font-size:12px;color:var(--dim);font-weight:600;letter-spacing:.4px}
   .seg{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;}
   .seg:last-child{border-bottom:none}
   .seg .sw{width:9px;height:9px;border-radius:3px;flex:none}
   .seg .t{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12.5px;width:94px;flex:none}
-  .seg .n{flex:1}
-  .seg .d{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12.5px}
+  .seg .n{flex:1;min-width:0}
+  .seg .n small{color:var(--dim);font-size:11.5px}
+  .seg .d{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12.5px;flex:none}
   .seg .x{border:none;background:none;color:#5a6472;font-size:18px;padding:0 2px;cursor:pointer;line-height:1}
   .empty{color:var(--dim);font-size:13px;text-align:center;padding:18px 0}
 
-  /* 统计 */
   .chips{display:flex;gap:8px;margin-bottom:12px}
   .chip{flex:1;text-align:center;padding:10px 4px;border-radius:11px;font-size:13px;font-weight:600;
     background:var(--card);border:1px solid var(--line);color:var(--dim);cursor:pointer;font-family:inherit}
@@ -80,11 +85,21 @@
   .big small{font-size:14px;font-weight:500;color:var(--dim);margin-left:4px}
   .sub{font-size:12.5px;color:var(--dim);margin-top:5px}
 
-  .sum-row{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:13px;}
-  .sum-name{width:64px;color:var(--txt);flex:none}
+  .sum-row{display:flex;align-items:center;gap:9px;margin:0;padding:11px 0;font-size:13px;
+    border-bottom:1px solid var(--line);cursor:pointer;}
+  .sum-row:last-child{border-bottom:none}
+  .sum-name{width:64px;flex:none;display:flex;align-items:center;gap:5px}
+  .sum-name .cv{font-size:9px;color:var(--dim);transition:transform .15s;display:inline-block}
+  .sum-name .cv.open{transform:rotate(90deg)}
   .sum-track{flex:1;height:8px;background:#0b0e12;border-radius:4px;overflow:hidden}
   .sum-fill{height:100%;border-radius:4px}
-  .sum-val{width:92px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;font-size:12px;flex:none}
+  .sum-val{width:88px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;font-size:12px;flex:none}
+  .subrow2{display:flex;align-items:center;gap:9px;padding:7px 0 7px 16px;font-size:12px;
+    color:var(--dim);border-bottom:1px dashed #232a33}
+  .subrow2 .sn{width:72px;flex:none}
+  .subrow2 .st{flex:1;height:5px;background:#0b0e12;border-radius:3px;overflow:hidden}
+  .subrow2 .sf{height:100%;border-radius:3px}
+  .subrow2 .sv{width:88px;text-align:right;font-variant-numeric:tabular-nums;flex:none}
 
   .chart{display:flex;align-items:flex-end;gap:3px;height:140px;overflow-x:auto;padding-bottom:2px}
   .daycol{flex:1;min-width:9px;display:flex;flex-direction:column;height:100%}
@@ -92,7 +107,6 @@
   .stack .s{width:100%}
   .daylab{font-size:9px;color:var(--dim);text-align:center;margin-top:4px;height:12px}
 
-  /* 弹层 */
   .mask{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}
   .mask.show{display:flex}
   .modal{background:var(--card);border-radius:18px;padding:18px;width:100%;max-width:380px;border:1px solid var(--line)}
@@ -109,7 +123,6 @@
     transition:opacity .25s;pointer-events:none;z-index:50;white-space:nowrap}
   .toast.show{opacity:1}
 
-  /* 视图 & 底部导航 */
   .view{display:none}
   .view.active{display:block}
   .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;
@@ -139,7 +152,7 @@
   <div class="card">
     <div class="now">
       <div class="dot" id="nowDot" style="background:#3a434f"></div>
-      <div>
+      <div style="min-width:0">
         <div class="now-cat" id="nowCat">未开始</div>
         <div class="now-sub" id="nowSub">点下面的类别开始</div>
       </div>
@@ -150,7 +163,15 @@
   </div>
 
   <div class="h1">点一下就切换</div>
-  <div class="grid" id="grid" style="margin-bottom:14px"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="subwrap" id="subWrap">
+    <div class="sublabel">
+      <span id="subLabel">细分</span>
+      <span style="color:#5a6472">可选</span>
+    </div>
+    <div class="subrow" id="subRow"></div>
+  </div>
 
   <div class="acts">
     <button class="act" id="addBtn">+ 补记</button>
@@ -182,17 +203,16 @@
     <div class="sub" id="statSub">—</div>
   </div>
 
-  <div class="h1">各类型占比</div>
+  <div class="h1">各类型占比 · 点一行展开细分</div>
   <div class="card" id="statCats"></div>
 
   <div class="h1">每日分布</div>
   <div class="card">
     <div class="chart" id="statChart"></div>
-    <div class="sub" id="chartHint" style="margin-top:10px">柱高按 24 小时算，空白表示当天没记满</div>
+    <div class="sub" id="chartHint" style="margin-top:10px">柱高按 24 小时算，没填满的部分是空白</div>
   </div>
 </main>
 
-<!-- ============ 底部导航 ============ -->
 <nav class="tabbar">
   <button class="tab on" data-tab="record">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -210,6 +230,7 @@
     <h3>补记一段时间</h3>
     <div class="fld"><label>日期</label><input type="date" id="mDate"></div>
     <div class="fld"><label>类别</label><select id="mCat"></select></div>
+    <div class="fld"><label>细分（可选）</label><select id="mSub"></select></div>
     <div class="fld" style="display:flex;gap:10px">
       <div style="flex:1"><label>开始</label><input type="time" id="mStart"></div>
       <div style="flex:1"><label>结束</label><input type="time" id="mEnd"></div>
@@ -245,22 +266,26 @@
 "use strict";
 
 var CATS = [
-  {n:"睡眠",   c:"#6b7fd7"},
-  {n:"工作",   c:"#2f80ed"},
-  {n:"通勤",   c:"#56ccf2"},
-  {n:"家务生活",c:"#f2994a"},
-  {n:"学习",   c:"#27ae60"},
-  {n:"娱乐",   c:"#eb5757"},
-  {n:"社交",   c:"#bb6bd9"},
-  {n:"其他",   c:"#8d99a6"}
+  {n:"睡眠",   c:"#6b7fd7", subs:["夜间睡眠","午睡","补觉"]},
+  {n:"工作",   c:"#2f80ed", subs:["深度工作","会议","沟通消息","事务杂活","分心摸鱼"]},
+  {n:"通勤",   c:"#56ccf2", subs:["上下班","外出办事","出差","接送"]},
+  {n:"家务生活",c:"#f2994a", subs:["吃饭","做饭","洗漱","打扫采买","运动健身","照顾家人"]},
+  {n:"学习",   c:"#27ae60", subs:["阅读","课程","练习动手","查资料研究","写作输出"]},
+  {n:"娱乐",   c:"#eb5757", subs:["短视频","游戏","影视","刷帖闲逛","播客音乐"]},
+  {n:"社交",   c:"#bb6bd9", subs:["面对面聊天","聚会活动","陪伴家人","电话视频"]},
+  {n:"其他",   c:"#8d99a6", subs:["发呆放空","等待排队","医疗办事","未分类"]}
 ];
-var COLOR = {};
-CATS.forEach(function(x){ COLOR[x.n] = x.c; });
+var COLOR = {}, SUBS = {};
+CATS.forEach(function(x){ COLOR[x.n] = x.c; SUBS[x.n] = x.subs; });
+function catDef(n){ for(var i=0;i<CATS.length;i++){ if(CATS[i].n===n) return CATS[i]; } return null; }
 
 var KEY = "tlog.v1";
 var canStore = true;
 var lastSaveTs = null;
-var state = { segs: [] };
+var segs = [];
+var lastSub = {};
+var activeCat = null;
+var expanded = {};
 var WEEK = "日一二三四五六";
 var RANGE = "today";
 var CUSTOM = { from: null, to: null };
@@ -274,18 +299,19 @@ function load(){
     var raw = localStorage.getItem(KEY);
     if(raw){
       var o = JSON.parse(raw);
-      if(o && o.segs) state.segs = o.segs;
+      if(o && o.segs) segs = o.segs;
+      if(o && o.lastSub) lastSub = o.lastSub;
     }
     var t = localStorage.getItem(KEY + ".t");
     lastSaveTs = t ? +t : null;
-  }catch(e){
-    canStore = false;
-  }
+  }catch(e){ canStore = false; }
+  var cur = openSeg();
+  activeCat = cur ? cur.c : null;
 }
 function save(){
   if(!canStore) return;
   try{
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify({ segs: segs, lastSub: lastSub }));
     lastSaveTs = Date.now();
     localStorage.setItem(KEY + ".t", String(lastSaveTs));
   }catch(e){
@@ -323,17 +349,37 @@ function toast(msg){
 
 /* ---------- 数据 ---------- */
 function openSeg(){
-  for(var i=state.segs.length-1;i>=0;i--){ if(state.segs[i].e === null) return state.segs[i]; }
+  for(var i=segs.length-1;i>=0;i--){ if(segs[i].e === null) return segs[i]; }
   return null;
 }
 function startCat(cat){
   var cur = openSeg(), now = Date.now();
   if(cur){
-    if(cur.c === cat){ toast("已经在记录「"+cat+"」"); return; }
+    if(cur.c === cat){
+      activeCat = cat; render();
+      toast("已经在记录「"+cat+"」");
+      return;
+    }
     cur.e = now;
   }
-  state.segs.push({ id: now+"-"+Math.random().toString(36).slice(2,7), s: now, e: null, c: cat });
-  save(); render(); toast("开始记录："+cat);
+  var sc = lastSub[cat] || null;
+  segs.push({ id: now+"-"+Math.random().toString(36).slice(2,7), s: now, e: null, c: cat, sc: sc });
+  activeCat = cat;
+  save(); render();
+  toast("开始记录："+cat + (sc ? " · "+sc : ""));
+}
+function chooseSub(sub){
+  if(!activeCat) return;
+  lastSub[activeCat] = sub;
+  var cur = openSeg();
+  if(cur && cur.c === activeCat){
+    cur.sc = sub;
+  }else{
+    var now = Date.now();
+    if(cur) cur.e = now;
+    segs.push({ id: now+"-"+Math.random().toString(36).slice(2,7), s: now, e: null, c: activeCat, sc: sub });
+  }
+  save(); render(); toast("细分："+sub);
 }
 function stopSeg(){
   var cur = openSeg();
@@ -344,7 +390,7 @@ function stopSeg(){
 }
 function delSeg(id){
   if(!confirm("删除这条记录？")) return;
-  state.segs = state.segs.filter(function(x){ return x.id !== id; });
+  segs = segs.filter(function(x){ return x.id !== id; });
   save(); render();
 }
 
@@ -352,7 +398,7 @@ function delSeg(id){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v4";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v5";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
@@ -366,7 +412,7 @@ function renderMeta(){
     var d = new Date(lastSaveTs);
     tail = " · 最近 "+pad(d.getHours())+":"+pad(d.getMinutes());
   }
-  el.innerHTML = '<span class="ok">●</span> 已保存到本机 · 共 <b>'+state.segs.length+'</b> 条'+tail;
+  el.innerHTML = '<span class="ok">●</span> 已保存到本机 · 共 <b>'+segs.length+'</b> 条'+tail;
 }
 
 /* ---------- 记录页 ---------- */
@@ -380,7 +426,7 @@ function renderNow(){
     var col = COLOR[cur.c] || "#3a434f";
     dot.style.background = col;
     dot.style.boxShadow = "0 0 0 4px "+col+"33";
-    catEl.textContent = cur.c;
+    catEl.textContent = cur.c + (cur.sc ? " · "+cur.sc : "");
     subEl.textContent = "已持续 "+durShort(Date.now()-cur.s)+"　从 "+hhmm(cur.s)+" 开始";
     stopBtn.style.display = "";
   }else{
@@ -409,10 +455,31 @@ function renderGrid(){
     g.appendChild(b);
   });
 }
+function renderSubs(){
+  var wrap = document.getElementById("subWrap");
+  var row = document.getElementById("subRow");
+  if(!activeCat){ wrap.classList.remove("show"); return; }
+  var def = catDef(activeCat);
+  if(!def){ wrap.classList.remove("show"); return; }
+  wrap.classList.add("show");
+  var cur = openSeg();
+  var current = (cur && cur.c === activeCat) ? cur.sc : (lastSub[activeCat] || null);
+  document.getElementById("subLabel").textContent = activeCat + " 的细分";
+  var html = "";
+  def.subs.forEach(function(s){
+    var on = (s === current);
+    html += '<button class="subchip'+(on?" on":"")+'" data-sub="'+s+'" '
+      + (on ? 'style="background:'+def.c+'"' : '') + '>' + s + '</button>';
+  });
+  row.innerHTML = html;
+  Array.prototype.forEach.call(row.querySelectorAll(".subchip"), function(b){
+    b.onclick = function(){ chooseSub(b.getAttribute("data-sub")); };
+  });
+}
 function renderToday(){
   var box = document.getElementById("todayList");
   var t0 = startOfDay(Date.now());
-  var list = state.segs.filter(function(x){ return x.s >= t0 && x.s < t0 + DAY; })
+  var list = segs.filter(function(x){ return x.s >= t0 && x.s < t0 + DAY; })
     .sort(function(a,b){ return a.s - b.s; });
   if(!list.length){ box.innerHTML = '<div class="empty">今天还没有记录</div>'; return; }
   var now = Date.now(), html = "";
@@ -422,7 +489,8 @@ function renderToday(){
     html += '<div class="seg">'
       + '<span class="sw" style="background:'+(COLOR[x.c]||"#888")+'"></span>'
       + '<span class="t">'+hhmm(x.s)+"–"+(live ? "现在" : hhmm(x.e))+'</span>'
-      + '<span class="n">'+x.c+(live ? ' <span style="color:#4a9eff;font-size:11px">●</span>' : "")+'</span>'
+      + '<span class="n">'+x.c+(x.sc ? ' <small>· '+x.sc+'</small>' : "")
+        + (live ? ' <span style="color:#4a9eff;font-size:11px">●</span>' : "")+'</span>'
       + '<span class="d">'+dur(e-x.s)+'</span>'
       + '<button class="x" data-id="'+x.id+'">✕</button>'
       + '</div>';
@@ -439,7 +507,7 @@ function rangeBounds(){
   if(RANGE === "today") return [today, today + DAY];
   if(RANGE === "week"){
     var d = new Date(today);
-    var wd = (d.getDay() + 6) % 7;          // 周一为 0
+    var wd = (d.getDay() + 6) % 7;
     var mon = today - wd * DAY;
     return [mon, mon + 7 * DAY];
   }
@@ -455,9 +523,9 @@ function rangeBounds(){
   return [f, t];
 }
 function computeStats(from, to){
-  var totals = {}, total = 0;
-  var dayMap = {}, days = [];
-  state.segs.forEach(function(x){
+  var totals = {}, subs = {}, total = 0;
+  var dayMap = {};
+  segs.forEach(function(x){
     var s = Math.max(x.s, from);
     var e = Math.min(x.e === null ? Date.now() : x.e, to);
     if(e <= s) return;
@@ -468,14 +536,16 @@ function computeStats(from, to){
       var ms = segEnd - cur;
       totals[x.c] = (totals[x.c]||0) + ms;
       total += ms;
+      var subName = x.sc || "未细分";
+      if(!subs[x.c]) subs[x.c] = {};
+      subs[x.c][subName] = (subs[x.c][subName]||0) + ms;
       var k = ymd(cur);
-      if(!dayMap[k]){ dayMap[k] = {}; days.push(k); }
+      if(!dayMap[k]) dayMap[k] = {};
       dayMap[k][x.c] = (dayMap[k][x.c]||0) + ms;
       cur = segEnd;
     }
   });
-  days.sort();
-  return { totals: totals, total: total, dayMap: dayMap, days: days };
+  return { totals: totals, subs: subs, total: total, dayMap: dayMap };
 }
 function renderStats(){
   var b = rangeBounds(), from = b[0], to = b[1];
@@ -486,42 +556,62 @@ function renderStats(){
   document.getElementById("statSub").textContent =
     "共 " + dayCount + " 天 · 平均每天 " + hours(st.total / dayCount) + " 小时";
 
-  var catBox = document.getElementById("statCats");
+  var box = document.getElementById("statCats");
   if(st.total <= 0){
-    catBox.innerHTML = '<div class="empty">这个区间还没有记录</div>';
+    box.innerHTML = '<div class="empty">这个区间还没有记录</div>';
   }else{
     var html = "";
     CATS.forEach(function(c){
       var ms = st.totals[c.n] || 0;
       if(ms <= 0) return;
       var pct = ms / st.total * 100;
-      html += '<div class="sum-row">'
-        + '<span class="sum-name">'+c.n+'</span>'
+      var isOpen = !!expanded[c.n];
+      html += '<div class="sum-row" data-cat="'+c.n+'">'
+        + '<span class="sum-name"><span class="cv'+(isOpen?" open":"")+'">▶</span>'+c.n+'</span>'
         + '<span class="sum-track"><span class="sum-fill" style="width:'+pct.toFixed(1)+'%;background:'+c.c+'"></span></span>'
         + '<span class="sum-val">'+hours(ms)+'h · '+pct.toFixed(0)+'%</span>'
         + '</div>';
+      if(isOpen){
+        var m = st.subs[c.n] || {};
+        var arr = [];
+        for(var k in m){ if(m.hasOwnProperty(k)) arr.push([k, m[k]]); }
+        arr.sort(function(p,q){ return q[1]-p[1]; });
+        arr.forEach(function(p){
+          var sp = p[1] / ms * 100;
+          html += '<div class="subrow2">'
+            + '<span class="sn">'+p[0]+'</span>'
+            + '<span class="st"><span class="sf" style="width:'+sp.toFixed(1)+'%;background:'+c.c+';opacity:.55"></span></span>'
+            + '<span class="sv">'+hours(p[1])+'h · '+sp.toFixed(0)+'%</span>'
+            + '</div>';
+        });
+      }
     });
-    catBox.innerHTML = html;
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll(".sum-row"), function(r){
+      r.onclick = function(){
+        var cat = r.getAttribute("data-cat");
+        expanded[cat] = !expanded[cat];
+        renderStats();
+      };
+    });
   }
 
-  // 每日柱状图
   var chart = document.getElementById("statChart");
   var nDays = Math.min(dayCount, 60);
   var out = "";
   for(var i=0;i<nDays;i++){
     var ts = from + i*DAY;
-    var key = ymd(ts);
-    var map = st.dayMap[key] || {};
-    var segs = "";
+    var map = st.dayMap[ymd(ts)] || {};
+    var segsHtml = "";
     CATS.forEach(function(c){
       var ms = map[c.n] || 0;
       if(ms <= 0) return;
       var h = Math.min(100, ms / DAY * 100);
-      segs += '<div class="s" style="height:'+h.toFixed(2)+'%;background:'+c.c+'"></div>';
+      segsHtml += '<div class="s" style="height:'+h.toFixed(2)+'%;background:'+c.c+'"></div>';
     });
     var d = new Date(ts);
     var lab = (dayCount <= 7) ? WEEK[d.getDay()] : d.getDate();
-    out += '<div class="daycol"><div class="stack">'+segs+'</div><div class="daylab">'+lab+'</div></div>';
+    out += '<div class="daycol"><div class="stack">'+segsHtml+'</div><div class="daylab">'+lab+'</div></div>';
   }
   chart.innerHTML = out;
   document.getElementById("chartHint").textContent =
@@ -532,13 +622,11 @@ function renderStats(){
 function render(){
   renderMeta();
   if(document.getElementById("viewRecord").classList.contains("active")){
-    renderNow(); renderGrid(); renderToday();
+    renderNow(); renderGrid(); renderSubs(); renderToday();
   }else{
     renderStats();
   }
 }
-
-/* ---------- 页签 ---------- */
 function switchTab(name){
   document.getElementById("viewRecord").classList.toggle("active", name === "record");
   document.getElementById("viewStats").classList.toggle("active", name === "stats");
@@ -550,23 +638,39 @@ function switchTab(name){
 
 /* ---------- 补记 ---------- */
 var mask = document.getElementById("mask");
+function fillSubSelect(cat, keep){
+  var sel = document.getElementById("mSub");
+  var def = catDef(cat);
+  var opts = ['<option value="">— 不细分 —</option>'];
+  if(def){
+    def.subs.forEach(function(s){
+      opts.push('<option value="'+s+'">'+s+'</option>');
+    });
+  }
+  sel.innerHTML = opts.join("");
+  sel.value = keep || "";
+}
 function openAdd(){
   var d = new Date();
   document.getElementById("mDate").value = ymd(Date.now());
   var later = new Date(d.getTime() - 3600000);
   document.getElementById("mStart").value = pad(later.getHours())+":"+pad(later.getMinutes());
   document.getElementById("mEnd").value = pad(d.getHours())+":"+pad(d.getMinutes());
+  var sel = document.getElementById("mCat");
+  sel.value = activeCat || CATS[0].n;
+  fillSubSelect(sel.value, lastSub[sel.value]);
   mask.classList.add("show");
 }
 function closeAdd(){ mask.classList.remove("show"); }
 function saveAdd(){
   var dt = document.getElementById("mDate").value;
-  var st = document.getElementById("mStart").value;
+  var stv = document.getElementById("mStart").value;
   var en = document.getElementById("mEnd").value;
   var cat = document.getElementById("mCat").value;
-  if(!dt || !st || !en){ toast("请把时间填完整"); return; }
+  var sub = document.getElementById("mSub").value;
+  if(!dt || !stv || !en){ toast("请把时间填完整"); return; }
 
-  var p = dt.split("-"), a = st.split(":"), b = en.split(":");
+  var p = dt.split("-"), a = stv.split(":"), b = en.split(":");
   var s = new Date(+p[0], +p[1]-1, +p[2], +a[0], +a[1], 0, 0).getTime();
   var e = new Date(+p[0], +p[1]-1, +p[2], +b[0], +b[1], 0, 0).getTime();
   if(e <= s) e += DAY;
@@ -574,17 +678,18 @@ function saveAdd(){
   var cur = openSeg();
   if(cur && s > cur.s && s <= Date.now()){ cur.e = s; }
 
-  state.segs.push({ id: Date.now()+"-"+Math.random().toString(36).slice(2,7), s: s, e: e, c: cat });
-  state.segs.sort(function(x,y){ return x.s - y.s; });
+  segs.push({ id: Date.now()+"-"+Math.random().toString(36).slice(2,7), s: s, e: e, c: cat, sc: sub || null });
+  segs.sort(function(x,y){ return x.s - y.s; });
+  if(sub) lastSub[cat] = sub;
   save(); closeAdd(); render(); toast("已补记");
 }
 
 /* ---------- 导出 ---------- */
 function exportCSV(){
-  var rows = [["日期","开始","结束","时长(小时)","类别"]];
-  state.segs.slice().sort(function(a,b){ return a.s - b.s; }).forEach(function(x){
+  var rows = [["日期","开始","结束","时长(小时)","类别","细分"]];
+  segs.slice().sort(function(a,b){ return a.s - b.s; }).forEach(function(x){
     if(x.e === null) return;
-    rows.push([ ymd(x.s), hhmm(x.s), hhmm(x.e), ((x.e-x.s)/3600000).toFixed(2), x.c ]);
+    rows.push([ ymd(x.s), hhmm(x.s), hhmm(x.e), ((x.e-x.s)/3600000).toFixed(2), x.c, x.sc || "" ]);
   });
   if(rows.length === 1){ toast("还没有可导出的记录"); return; }
   var csv = "\ufeff" + rows.map(function(r){
@@ -620,13 +725,12 @@ function init(){
     o.value = c.n; o.textContent = c.n;
     sel.appendChild(o);
   });
+  sel.onchange = function(){ fillSubSelect(sel.value, lastSub[sel.value]); };
 
-  // 页签
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
     t.onclick = function(){ switchTab(t.getAttribute("data-tab")); };
   });
 
-  // 区间
   Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
     c.onclick = function(){
       RANGE = c.getAttribute("data-range");
@@ -638,7 +742,6 @@ function init(){
     };
   });
 
-  // 自定义区间默认值
   var today = new Date();
   CUSTOM.to = ymd(today.getTime());
   CUSTOM.from = ymd(new Date(today.getFullYear(), today.getMonth(), 1).getTime());
@@ -654,11 +757,10 @@ function init(){
   document.getElementById("mOk").onclick = saveAdd;
   mask.addEventListener("click", function(e){ if(e.target === mask) closeAdd(); });
 
-  // 备份 / 恢复
   var bakMask = document.getElementById("bakMask");
   var bakText = document.getElementById("bakText");
   document.getElementById("bakBtn").onclick = function(){
-    bakText.value = JSON.stringify(state);
+    bakText.value = JSON.stringify({ segs: segs, lastSub: lastSub });
     document.getElementById("bakTitle").textContent = "备份 · 全选后复制";
     bakMask.classList.add("show");
     setTimeout(function(){ try{ bakText.select(); }catch(e){} }, 120);
@@ -681,18 +783,17 @@ function init(){
     var o;
     try{ o = JSON.parse(bakText.value); }catch(e){ toast("这段文字不是有效数据"); return; }
     if(!o || !o.segs || !o.segs.length){ toast("这段文字里没有记录"); return; }
-    if(!confirm("用这份数据覆盖当前的 " + state.segs.length + " 条记录？")) return;
-    state = o; save(); bakMask.classList.remove("show"); render();
-    toast("已恢复 " + o.segs.length + " 条记录");
+    if(!confirm("用这份数据覆盖当前的 " + segs.length + " 条记录？")) return;
+    segs = o.segs; lastSub = o.lastSub || {};
+    save(); bakMask.classList.remove("show"); render();
+    toast("已恢复 " + segs.length + " 条记录");
   };
   bakMask.addEventListener("click", function(e){ if(e.target === bakMask) bakMask.classList.remove("show"); });
 
   render();
   setInterval(function(){
     renderMeta();
-    if(document.getElementById("viewRecord").classList.contains("active")){
-      renderNow();
-    }
+    if(document.getElementById("viewRecord").classList.contains("active")) renderNow();
   }, 1000);
 }
 init();
