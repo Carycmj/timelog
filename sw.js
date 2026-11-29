@@ -1,4 +1,4 @@
-const CACHE = 'timelog-v11';
+const CACHE = 'timelog-v12';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
