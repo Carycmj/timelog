@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<title>关于 · 时间记录</title>
+<style>
+  :root{
+    --bg:#0f1216; --card:#191e25; --line:#2b333d;
+    --txt:#e8edf3; --dim:#8b97a6; --accent:#4a9eff;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:15px;
+    padding:30px 20px calc(48px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;}
+
+  .back{display:inline-block;color:var(--dim);font-size:13px;text-decoration:none;margin-bottom:26px}
+  .back:active{opacity:.6}
+
+  h1{font-size:26px;font-weight:800;margin:0 0 8px;letter-spacing:.3px}
+  .tag{color:var(--dim);font-size:14px;margin:0 0 34px}
+
+  h2{font-size:15px;font-weight:700;color:var(--txt);margin:38px 0 12px;
+    padding-bottom:9px;border-bottom:1px solid var(--line);letter-spacing:.5px}
+  h2 .num{color:var(--accent);margin-right:8px;font-variant-numeric:tabular-nums}
+
+  p{margin:0 0 13px;color:#c8d2de}
+  .muted{color:var(--dim)}
+  strong{color:#fff;font-weight:700}
+  em{font-style:normal;color:var(--accent)}
+
+  ol,ul{margin:0 0 14px;padding-left:20px;color:#c8d2de}
+  li{margin:7px 0}
+  li::marker{color:var(--dim)}
+
+  .quote{border-left:3px solid var(--accent);padding:2px 0 2px 15px;margin:16px 0;
+    color:#dbe4ee;font-size:15.5px}
+
+  .principle{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:15px 16px;margin:11px 0}
+  .principle b{display:block;font-size:14.5px;margin-bottom:5px;color:#fff}
+  .principle span{font-size:13.5px;color:var(--dim);line-height:1.7}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 16px}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:12px}
+  td:first-child{color:var(--dim);width:34%}
+  td strong{color:var(--txt)}
+
+  .cats{display:grid;grid-template-columns:1fr;gap:9px;margin:10px 0 16px}
+  .cat-row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .cat-row .cn{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .cat-row .cd{width:8px;height:8px;border-radius:3px;flex:none}
+  .cat-row .cs{font-size:12.5px;color:var(--dim);line-height:1.65}
+
+  code{background:#212831;padding:1px 6px;border-radius:5px;font-size:12.5px;
+    font-family:ui-monospace,Consolas,monospace;color:#a8c4e0}
+
+  .foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);
+    color:#5a6472;font-size:12px;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+
+<a class="back" href="./">← 回到记录</a>
+
+<h1>时间记录</h1>
+<p class="tag">点一下，记下你在做什么。不打断你，也不评判你。</p>
+
+<div class="quote">大多数人对「时间去哪了」只有模糊印象。计划里的一天和实际的一天差得很远，而且这个差距是系统性的——每天被会议吃掉两小时，你只会觉得「今天有点忙」。</div>
+
+<h2><span class="num">01</span>它只做一件事</h2>
+<p>把你<strong>实际</strong>的时间切块，算出比例。</p>
+<p class="muted">不是待办清单，不是番茄钟，不是习惯打卡。它不催你，也不给你打分。</p>
+
+<h2><span class="num">02</span>三条设计原则</h2>
+
+<div class="principle">
+  <b>一笔操作，不是一笔账</b>
+  <span>点类别就开始，不填表、不选项目、不写备注。记录成本必须低于一秒，否则第三天就会放弃。</span>
+</div>
+
+<div class="principle">
+  <b>允许不完整，但不许自欺</b>
+  <span>人不可能随时记得点。所以有空档检测、一键补记、覆盖率提示。它不假装数据完美，而是直接告诉你「今天只记了 42%，别太当真」。</span>
+</div>
+
+<div class="principle">
+  <b>数据在你手里</b>
+  <span>没有账号、没有服务器、没有云同步。数据只存在你手机的浏览器里，随时能导出 CSV，随时能备份成一段文字。</span>
+</div>
+
+<h2><span class="num">03</span>怎么用</h2>
+<ol>
+  <li>白天想起来就点一下，忘了也没关系</li>
+  <li>一天补 2–3 次：午饭后、下班前、睡前</li>
+  <li>睡前看一眼覆盖率，太低就补几段</li>
+</ol>
+<p class="muted">一周之后，切到「统计 → 本周」，你就知道时间到底去哪了。</p>
+
+<h2><span class="num">04</span>分类</h2>
+<p>8 个主类，每个下面若干细分。<strong>细分是可选的</strong>——不选也能记，只是统计时会归到「未细分」。</p>
+
+<div class="cats">
+  <div class="cat-row"><div class="cn"><span class="cd" style="background:#6b7fd7"></span>睡眠</div><div class="cs">夜间睡眠 · 午睡 · 补觉</div></div>
+  <div class="cat-row"><div class="cn"><span class="cd" style="background:#2f80ed"></span>工作</div><div class="cs">深度工作 · 会议 · 沟通消息 · 事务杂活 · 分心摸鱼</div></div>
+  <div class="cat-row"><div class="cn"><span class="cd" style="background:#56ccf2"></span>通勤</div><div class="cs">上下班 · 外出办事 · 出差 · 接送</div></div>
+  <div class="cat-row"><div class="cn"><span class="cd" style="background:#f2994a"></span>家务生活</div><div class="cs">吃饭 · 做饭 · 洗漱 · 打扫采买 · 运动健身 · 照顾家人</div></div>
+  <div class="cat-row"><div class="cn"><span class="cd" style="background:#27ae60"></span>学习</div><div class="cs">阅读 · 课程 · 练习动手 · 查资料研究 · 写作输出</div></div>
+  <div class="cat-row"><div class="cn"><span class="cd" style="background:#eb5757"></span>娱乐</div><div class="cs">短视频 · 游戏 · 影视 · 刷帖闲逛 · 播客音乐</div></div>
+  <div class="cat-row"><div class="cn"><span class="cd" style="background:#bb6bd9"></span>社交</div><div class="cs">面对面聊天 · 聚会活动 · 陪伴家人 · 电话视频</div></div>
+  <div class="cat-row"><div class="cn"><span class="cd" style="background:#8d99a6"></span>其他</div><div class="cs">发呆放空 · 等待排队 · 医疗办事 · 未分类</div></div>
+</div>
+
+<p class="muted">「分心摸鱼」是故意放进「工作」下面的——它往往比「工作 6 小时」这句结论更有用。</p>
+
+<h2><span class="num">05</span>几条约定</h2>
+<p><strong>同一时刻只记一件事。</strong>时间轴是互斥的。如果允许并行，24 小时会算出 26 小时，所有占比都失去意义。</p>
+<p><strong>记「你第一反应会说的那件事」。</strong>不是最该做的，也不是最重要的，而是当下实际占用你注意力的那个。</p>
+<p><strong>精度不重要，比例重要。</strong>把 9:00 记成 9:10，对「工作占今天 42%」这个结论没有影响。</p>
+
+<h2><span class="num">06</span>数据与隐私</h2>
+<p>数据存在你手机 Chrome 给本网址分配的本地存储里，<em>不会上传到任何地方</em>。页面代码里没有任何网络请求。</p>
+<table>
+  <tr><th>操作</th><th>结果</th></tr>
+  <tr><td>关闭、重启、断网</td><td>保留</td></tr>
+  <tr><td>网页更新</td><td>保留（同网址）</td></tr>
+  <tr><td>清除「Cookie 和网站数据」</td><td><strong>全部丢失</strong></td></tr>
+  <tr><td>卸载浏览器、换手机</td><td><strong>全部丢失</strong></td></tr>
+</table>
+<p class="muted">所以：每月备份一次，换手机前必备份。备份会把全部记录变成一段文字，粘到备忘录里就行。</p>
+
+<h2><span class="num">07</span>和别的工具比</h2>
+<table>
+  <tr><th></th><th>本工具</th><th>自动追踪类</th><th>计时器类</th></tr>
+  <tr><td>记录方式</td><td><strong>手动点按</strong>＋空档补记</td><td>全自动</td><td>手动计时</td></tr>
+  <tr><td>是否给分</td><td>不给</td><td>给「效率分」</td><td>不给</td></tr>
+  <tr><td>账号</td><td><strong>不需要</strong></td><td>需要</td><td>需要</td></tr>
+  <tr><td>数据位置</td><td><strong>手机本地</strong></td><td>云端</td><td>云端</td></tr>
+</table>
+<p class="muted">自动追踪更省事，但记录的是「窗口和 App」，不是「你在做什么」。手动记录更累一点，但能抓到屏幕外的那半天。</p>
+
+<h2><span class="num">08</span>当前版本</h2>
+<p class="muted">v11 · 记录 / 统计双页签 · 8 主类 36 细分 · 空档检测 · 覆盖率 · 环比 · 环形与柱状自适应 · 编辑与撤销 · CSV 导出 · 本地备份</p>
+
+<div class="foot">没有广告，没有订阅，没有账号。<br>数据是你的，工具也是。</div>
+
+</body>
+</html>
