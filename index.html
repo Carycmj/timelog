@@ -124,6 +124,10 @@
   .donut-unit{font-size:10px;color:var(--dim);margin-top:3px}
   .donut-wrap.big .donut-unit{font-size:12px;margin-top:5px}
   .donut-lab{font-size:10.5px;color:var(--dim);margin-top:8px;text-align:center}
+  .dlab{position:absolute;transform:translate(-50%,-50%);font-size:9.5px;font-weight:700;
+    color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);
+    pointer-events:none;line-height:1;white-space:nowrap}
+  .donut-wrap.big .dlab{font-size:12.5px}
 
   .mask{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}
   .mask.show{display:flex}
@@ -461,7 +465,7 @@ function applyReuse(s, e, c, sc){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v9";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v10";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
@@ -753,12 +757,23 @@ function renderStats(){
       var map = st.dayMap[ymd(ts)] || {};
       var dayTotal = 0;
       CATS.forEach(function(c){ dayTotal += (map[c.n] || 0); });
-      var stops = [], acc = 0;
+      var S = (nDays === 1) ? 192 : 118;
+      var thr = (S >= 180) ? 6 : 10;
+      var stops = [], labels = "", acc = 0;
       CATS.forEach(function(c){
         var ms = map[c.n] || 0;
         if(ms <= 0) return;
         var pp = dayTotal > 0 ? (ms / dayTotal * 100) : 0;
         stops.push(c.c + " " + acc.toFixed(2) + "% " + (acc + pp).toFixed(2) + "%");
+        if(pp >= thr){
+          var mid = (acc + pp / 2) / 100;
+          var ang = mid * 2 * Math.PI - Math.PI / 2;
+          var rr = S * 0.38;
+          var lx = S / 2 + rr * Math.cos(ang);
+          var ly = S / 2 + rr * Math.sin(ang);
+          labels += '<span class="dlab" style="left:' + lx.toFixed(1) + 'px;top:' + ly.toFixed(1) + 'px">'
+            + Math.round(pp) + '%</span>';
+        }
         acc += pp;
       });
       var bg = stops.length ? ("conic-gradient(from -90deg, " + stops.join(",") + ")") : "#0b0e12";
@@ -768,6 +783,7 @@ function renderStats(){
       html += '<div class="donut-cell">'
         + '<div class="donut-wrap' + (nDays === 1 ? " big" : "") + '">'
         +   '<div class="donut" style="background:' + bg + '"></div>'
+        +   labels
         +   '<div class="donut-center">'
         +     '<div class="donut-big">' + hours(dayTotal) + '</div>'
         +     '<div class="donut-unit">小时</div>'
