@@ -153,6 +153,24 @@
   .reuse{border:1px solid #3a434f;background:none;color:#9aa0a6;font-size:11.5px;
     border-radius:8px;padding:4px 9px;font-family:inherit;cursor:pointer;flex:none}
 
+  /* 热力图 */
+  .heat{display:grid;grid-template-columns:16px repeat(24,1fr);gap:2px;align-items:center}
+  .heat .hl{font-size:9px;color:var(--dim);text-align:center;line-height:13px}
+  .heat .hc{height:13px;border-radius:2px;background:#0b0e12}
+  .heat-hours{display:grid;grid-template-columns:16px repeat(24,1fr);gap:2px;margin-top:5px}
+  .heat-hours span{font-size:8px;color:#4d5663;text-align:left}
+
+  /* 星期 */
+  .wd-row{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:12.5px}
+  .wd-name{width:30px;color:var(--dim);flex:none}
+  .wd-track{flex:1;height:7px;background:#0b0e12;border-radius:4px;overflow:hidden}
+  .wd-fill{height:100%;border-radius:4px;background:var(--accent)}
+  .wd-val{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;
+    font-size:11.5px;flex:none;white-space:nowrap}
+
+  /* 明细搜索 */
+  #qInput{-webkit-appearance:none;appearance:none}
+
   .view{display:none}
   .view.active{display:block}
   .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;
@@ -206,8 +224,8 @@
   <div class="acts">
     <button class="act" id="addBtn">+ 补记</button>
     <button class="act" id="expBtn">导出</button>
+    <button class="act" id="impBtn">导入</button>
     <button class="act" id="bakBtn">备份</button>
-    <button class="act" id="resBtn">恢复</button>
   </div>
 
   <div class="h1">今天的记录</div>
@@ -243,9 +261,29 @@
     <div class="sub" id="chartHint" style="margin-top:10px">柱高按 24 小时算，没填满的部分是空白</div>
   </div>
 
+  <div class="h1">高效时段</div>
+  <div class="card">
+    <div class="heat" id="heatMap"></div>
+    <div class="heat-hours" id="heatHours"></div>
+    <div class="sub" id="heatHint" style="margin-top:10px">工作 + 学习 在各时段的平均投入</div>
+  </div>
+
+  <div class="h1">按星期</div>
+  <div class="card" id="weekdayBox"></div>
+
   <div style="text-align:center;margin:22px 0 4px">
     <a href="about.html" style="color:#5a6472;font-size:12px;text-decoration:none">关于这个工具 →</a>
   </div>
+</main>
+
+<main id="viewDetail" class="view">
+  <div class="card" style="padding:11px">
+    <input id="qInput" type="search" placeholder="搜索类别、细分或日期…" autocomplete="off"
+      style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+      border-radius:10px;padding:11px;font-size:15px;font-family:inherit">
+  </div>
+  <div class="h1" id="detailCount">全部记录</div>
+  <div class="card" id="detailList"></div>
 </main>
 
 <nav class="tabbar">
@@ -256,6 +294,10 @@
   <button class="tab" data-tab="stats">
     <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
     <span>统计</span>
+  </button>
+  <button class="tab" data-tab="detail">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <span>明细</span>
   </button>
 </nav>
 
@@ -272,6 +314,7 @@
     </div>
     <div class="row">
       <button class="btn" id="mCancel">取消</button>
+      <button class="btn" id="mSplit" style="display:none">拆分</button>
       <button class="btn" id="mOk" style="background:var(--accent);color:#fff">保存</button>
     </div>
   </div>
@@ -290,6 +333,35 @@
       <button class="btn" id="bakClose">关闭</button>
       <button class="btn" id="bakCopy" style="background:var(--accent);color:#fff">复制</button>
       <button class="btn" id="bakRestore" style="background:#2f6b3a;color:#fff">恢复</button>
+    </div>
+  </div>
+</div>
+
+<!-- 拆分 -->
+<div class="mask" id="splitMask">
+  <div class="modal">
+    <h3>拆分这条记录</h3>
+    <div class="fld"><label>从几点切开</label><input type="time" id="splitTime"></div>
+    <div class="row">
+      <button class="btn" id="splitCancel">取消</button>
+      <button class="btn" id="splitOk" style="background:var(--accent);color:#fff">拆分</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入 -->
+<div class="mask" id="impMask">
+  <div class="modal">
+    <h3>导入 CSV</h3>
+    <div class="fld"><label>选择文件</label><input type="file" id="impFile" accept=".csv,text/csv"></div>
+    <div class="fld"><label>或粘贴内容</label>
+      <textarea id="impText" rows="6" spellcheck="false" placeholder="日期,开始,结束,时长(小时),类别,细分"
+        style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+        border-radius:10px;padding:11px;font-size:12px;font-family:monospace;resize:vertical"></textarea>
+    </div>
+    <div class="row">
+      <button class="btn" id="impCancel">取消</button>
+      <button class="btn" id="impOk" style="background:var(--accent);color:#fff">导入</button>
     </div>
   </div>
 </div>
@@ -469,7 +541,7 @@ function applyReuse(s, e, c, sc){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v11";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v12";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
@@ -635,6 +707,166 @@ function renderToday(){
   });
 }
 
+/* ---------- 明细页 ---------- */
+function renderDetail(){
+  var q = (document.getElementById("qInput").value || "").trim().toLowerCase();
+  var now = Date.now();
+  var list = segs.filter(function(x){
+    if(!q) return true;
+    var hay = (x.c + " " + (x.sc || "") + " " + ymd(x.s) + " " + hhmm(x.s)).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }).sort(function(a,b){ return b.s - a.s; });
+
+  document.getElementById("detailCount").textContent = q
+    ? ("找到 " + list.length + " 条")
+    : ("全部记录 · " + list.length + " 条");
+
+  var box = document.getElementById("detailList");
+  if(!list.length){ box.innerHTML = '<div class="empty">没有匹配的记录</div>'; return; }
+
+  var html = "", lastDay = "";
+  list.slice(0, 300).forEach(function(x){
+    var k = ymd(x.s);
+    if(k !== lastDay){
+      lastDay = k;
+      html += '<div class="day">' + fmtDateCN(x.s) + '</div>';
+    }
+    var e = x.e === null ? now : x.e;
+    var live = x.e === null;
+    html += '<div class="seg" data-id="' + x.id + '">'
+      + '<span class="sw" style="background:' + (COLOR[x.c] || "#888") + '"></span>'
+      + '<span class="t">' + hhmm(x.s) + "–" + (live ? "现在" : hhmm(x.e)) + '</span>'
+      + '<span class="n">' + x.c + (x.sc ? ' <small>· ' + x.sc + '</small>' : "")
+        + (live ? ' <span style="color:#4a9eff;font-size:11px">●</span>' : "") + '</span>'
+      + '<span class="d">' + dur(e - x.s) + '</span>'
+      + '<button class="x" data-id="' + x.id + '">✕</button>'
+      + '</div>';
+  });
+  if(list.length > 300) html += '<div class="empty">只显示最近 300 条</div>';
+  box.innerHTML = html;
+
+  Array.prototype.forEach.call(box.querySelectorAll(".x[data-id]"), function(b){
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      delSeg(b.getAttribute("data-id"));
+    };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll(".seg[data-id]"), function(row){
+    row.onclick = function(ev){
+      if(ev.target.tagName === "BUTTON") return;
+      openEdit(row.getAttribute("data-id"));
+    };
+  });
+}
+
+/* ---------- 拆分 ---------- */
+var splitId = null;
+function openSplit(){
+  if(!editingId) return;
+  var x = null;
+  for(var i=0;i<segs.length;i++){ if(segs[i].id === editingId){ x = segs[i]; break; } }
+  if(!x) return;
+  if(x.e === null){ toast("先结束这条记录才能拆"); return; }
+  if(x.e - x.s < 20*60000){ toast("这条太短，不用拆"); return; }
+  splitId = x.id;
+  document.getElementById("splitTime").value = hhmm(x.s + (x.e - x.s)/2);
+  mask.classList.remove("show");
+  document.getElementById("splitMask").classList.add("show");
+}
+function closeSplit(){
+  splitId = null;
+  document.getElementById("splitMask").classList.remove("show");
+}
+function saveSplit(){
+  var x = null;
+  for(var i=0;i<segs.length;i++){ if(segs[i].id === splitId){ x = segs[i]; break; } }
+  if(!x){ closeSplit(); return; }
+  var tv = document.getElementById("splitTime").value;
+  if(!tv){ toast("请填时间"); return; }
+  var p = tv.split(":");
+  var d = new Date(x.s);
+  var t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1], 0, 0).getTime();
+  if(t <= x.s || t >= x.e){ toast("这个时间不在记录范围内"); return; }
+  segs.push({ id: Date.now()+"-"+Math.random().toString(36).slice(2,7), s: t, e: x.e, c: x.c, sc: x.sc || null });
+  x.e = t;
+  segs.sort(function(a,b){ return a.s - b.s; });
+  splitId = null;
+  document.getElementById("splitMask").classList.remove("show");
+  save(); render(); toast("已拆成两段，可以分别改");
+}
+
+/* ---------- 导入 ---------- */
+function splitCSVLine(line){
+  var out = [], cur = "", inQ = false;
+  for(var i=0;i<line.length;i++){
+    var ch = line.charAt(i);
+    if(inQ){
+      if(ch === '"'){
+        if(line.charAt(i+1) === '"'){ cur += '"'; i++; }
+        else inQ = false;
+      }else cur += ch;
+    }else{
+      if(ch === '"') inQ = true;
+      else if(ch === ','){ out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+function parseImport(text){
+  var lines = text.replace(/\r/g, "").split("\n");
+  var rows = [];
+  for(var i=0;i<lines.length;i++){
+    if(lines[i].trim()) rows.push(splitCSVLine(lines[i]));
+  }
+  if(!rows.length) return { added: [], skipped: 0 };
+  var start = 0;
+  if(/日期|date/i.test(rows[0][0] || "") || /类别|category/i.test(rows[0][4] || "")) start = 1;
+
+  var added = [], skipped = 0;
+  for(var r=start; r<rows.length; r++){
+    var c = rows[r];
+    if(c.length < 4){ skipped++; continue; }
+    var dm = (c[0] || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    var t1 = (c[1] || "").match(/(\d{1,2}):(\d{2})/);
+    var t2 = (c[2] || "").match(/(\d{1,2}):(\d{2})/);
+    if(!dm || !t1 || !t2){ skipped++; continue; }
+    var s = new Date(+dm[1], +dm[2]-1, +dm[3], +t1[1], +t1[2], 0, 0).getTime();
+    var e = new Date(+dm[1], +dm[2]-1, +dm[3], +t2[1], +t2[2], 0, 0).getTime();
+    if(e <= s) e += DAY;
+    var cat = (c[4] || "").trim();
+    if(!COLOR[cat]) cat = "其他";
+    var sub = (c[5] || "").trim() || null;
+    var dup = false;
+    for(var k=0;k<segs.length;k++){
+      if(segs[k].s === s && segs[k].c === cat){ dup = true; break; }
+    }
+    if(dup){ skipped++; continue; }
+    added.push({
+      id: Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+r,
+      s: s, e: e, c: cat, sc: sub
+    });
+  }
+  return { added: added, skipped: skipped };
+}
+function doImport(){
+  var text = document.getElementById("impText").value;
+  if(!text || !text.trim()){ toast("先选文件或粘贴内容"); return; }
+  var res = parseImport(text);
+  if(!res.added.length){
+    toast("没有可导入的记录" + (res.skipped ? "（跳过 " + res.skipped + " 条）" : ""));
+    return;
+  }
+  for(var i=0;i<res.added.length;i++) segs.push(res.added[i]);
+  segs.sort(function(a,b){ return a.s - b.s; });
+  save();
+  document.getElementById("impMask").classList.remove("show");
+  document.getElementById("impText").value = "";
+  render();
+  toast("已导入 " + res.added.length + " 条" + (res.skipped ? " · 跳过 " + res.skipped : ""));
+}
+
 /* ---------- 统计页 ---------- */
 function rangeBounds(){
   var now = Date.now(), today = startOfDay(now);
@@ -681,6 +913,100 @@ function computeStats(from, to){
   });
   return { totals: totals, subs: subs, total: total, dayMap: dayMap };
 }
+function renderHeatmap(from, to){
+  var now = Date.now();
+  var end = Math.min(to, now);
+  var isWork = { "工作":1, "学习":1 };
+  var slot = [], occ = [0,0,0,0,0,0,0];
+  for(var i=0;i<7;i++){
+    var row = [];
+    for(var h=0;h<24;h++) row.push(0);
+    slot.push(row);
+  }
+  for(var t0 = startOfDay(from); t0 < end; t0 += DAY){
+    occ[(new Date(t0).getDay()+6)%7]++;
+  }
+  segs.forEach(function(x){
+    if(!isWork[x.c]) return;
+    var s = Math.max(x.s, from);
+    var e = Math.min(x.e === null ? now : x.e, end);
+    if(e <= s) return;
+    var cur = s, guard = 0;
+    while(cur < e && guard++ < 5000){
+      var d = new Date(cur);
+      var nextH = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()+1, 0, 0, 0).getTime();
+      var segEnd = Math.min(e, nextH);
+      slot[(d.getDay()+6)%7][d.getHours()] += (segEnd - cur);
+      cur = segEnd;
+    }
+  });
+  var html = "";
+  for(var wd=0; wd<7; wd++){
+    html += '<div class="hl">' + "一二三四五六日".charAt(wd) + '</div>';
+    for(var hh=0; hh<24; hh++){
+      var avg = occ[wd] > 0 ? (slot[wd][hh] / occ[wd]) : 0;
+      var v = Math.min(1, avg / 3600000);
+      var bg = v <= 0.01 ? "#0b0e12" : "rgba(47,128,237," + (0.12 + 0.88*v).toFixed(2) + ")";
+      html += '<div class="hc" style="background:' + bg + '"></div>';
+    }
+  }
+  document.getElementById("heatMap").innerHTML = html;
+
+  var hrs = "<span></span>";
+  for(var q=0; q<24; q++){ hrs += "<span>" + (q % 6 === 0 ? q : "") + "</span>"; }
+  document.getElementById("heatHours").innerHTML = hrs;
+
+  var totalOcc = 0;
+  for(var z=0;z<7;z++) totalOcc += occ[z];
+  document.getElementById("heatHint").textContent = totalOcc
+    ? "工作 + 学习 在各时段的平均投入 · 越亮越集中"
+    : "这个区间还没有工作或学习记录";
+}
+
+function renderWeekday(from, to){
+  var now = Date.now();
+  var end = Math.min(to, now);
+  var tot = [0,0,0,0,0,0,0], occ = [0,0,0,0,0,0,0], dom = [];
+  for(var i=0;i<7;i++) dom.push({});
+  for(var t0 = startOfDay(from); t0 < end; t0 += DAY){
+    occ[(new Date(t0).getDay()+6)%7]++;
+  }
+  segs.forEach(function(x){
+    var s = Math.max(x.s, from);
+    var e = Math.min(x.e === null ? now : x.e, end);
+    if(e <= s) return;
+    var cur = s, guard = 0;
+    while(cur < e && guard++ < 5000){
+      var d = new Date(cur);
+      var segEnd = Math.min(e, startOfDay(cur) + DAY);
+      var wd = (d.getDay()+6)%7;
+      tot[wd] += (segEnd - cur);
+      dom[wd][x.c] = (dom[wd][x.c] || 0) + (segEnd - cur);
+      cur = segEnd;
+    }
+  });
+  var mx = 0;
+  for(var j=0;j<7;j++){
+    var av = occ[j] ? tot[j]/occ[j] : 0;
+    if(av > mx) mx = av;
+  }
+  var html = "";
+  for(var k=0;k<7;k++){
+    var a2 = occ[k] ? tot[k]/occ[k] : 0;
+    var w = mx > 0 ? (a2/mx*100) : 0;
+    var top = "", topMs = 0;
+    for(var c in dom[k]){
+      if(dom[k].hasOwnProperty(c) && dom[k][c] > topMs){ topMs = dom[k][c]; top = c; }
+    }
+    html += '<div class="wd-row">'
+      + '<span class="wd-name">周' + "一二三四五六日".charAt(k) + '</span>'
+      + '<span class="wd-track"><span class="wd-fill" style="width:' + w.toFixed(1) + '%"></span></span>'
+      + '<span class="wd-val">' + hours(a2) + 'h' + (top ? " · " + top : "") + '</span>'
+      + '</div>';
+  }
+  document.getElementById("weekdayBox").innerHTML = html;
+}
+
 function renderStats(){
   var b = rangeBounds(), from = b[0], to = b[1];
   var st = computeStats(from, to);
@@ -819,20 +1145,28 @@ function renderStats(){
     chart.innerHTML = out;
     hint.textContent = nDays > 60 ? "区间较长，只显示前 60 天" : "柱高按 24 小时算，没填满的部分是空白";
   }
+
+  renderHeatmap(from, to);
+  renderWeekday(from, to);
 }
 
 /* ---------- 总渲染 ---------- */
+function currentTab(){
+  if(document.getElementById("viewStats").classList.contains("active")) return "stats";
+  if(document.getElementById("viewDetail").classList.contains("active")) return "detail";
+  return "record";
+}
 function render(){
   renderMeta();
-  if(document.getElementById("viewRecord").classList.contains("active")){
-    renderNow(); renderGrid(); renderSubs(); renderToday();
-  }else{
-    renderStats();
-  }
+  var t = currentTab();
+  if(t === "record"){ renderNow(); renderGrid(); renderSubs(); renderToday(); }
+  else if(t === "stats"){ renderStats(); }
+  else { renderDetail(); }
 }
 function switchTab(name){
   document.getElementById("viewRecord").classList.toggle("active", name === "record");
   document.getElementById("viewStats").classList.toggle("active", name === "stats");
+  document.getElementById("viewDetail").classList.toggle("active", name === "detail");
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
     t.classList.toggle("on", t.getAttribute("data-tab") === name);
   });
@@ -856,6 +1190,7 @@ function fillSubSelect(cat, keep){
 function openAdd(pref){
   editingId = null;
   document.getElementById("mTitle").textContent = "补记一段时间";
+  document.getElementById("mSplit").style.display = "none";
   var s, e;
   if(pref){ s = pref.s; e = pref.e; }
   else { e = Date.now(); s = e - 3600000; }
@@ -879,12 +1214,15 @@ function openEdit(id){
   document.getElementById("mEnd").value = hhmm(x.e === null ? Date.now() : x.e);
   document.getElementById("mCat").value = x.c;
   fillSubSelect(x.c, x.sc || "");
+  var canSplit = (x.e !== null && (x.e - x.s) >= 20*60000);
+  document.getElementById("mSplit").style.display = canSplit ? "" : "none";
   mask.classList.add("show");
 }
 function closeAdd(){
   mask.classList.remove("show");
   editingId = null;
   document.getElementById("mTitle").textContent = "补记一段时间";
+  document.getElementById("mSplit").style.display = "none";
 }
 function saveAdd(){
   var dt = document.getElementById("mDate").value;
@@ -1007,21 +1345,44 @@ function init(){
   document.getElementById("expBtn").onclick = exportCSV;
   document.getElementById("mCancel").onclick = closeAdd;
   document.getElementById("mOk").onclick = saveAdd;
+  document.getElementById("mSplit").onclick = openSplit;
   mask.addEventListener("click", function(e){ if(e.target === mask) closeAdd(); });
+
+  var splitMask = document.getElementById("splitMask");
+  document.getElementById("splitCancel").onclick = closeSplit;
+  document.getElementById("splitOk").onclick = saveSplit;
+  splitMask.addEventListener("click", function(e){ if(e.target === splitMask) closeSplit(); });
+
+  var impMask = document.getElementById("impMask");
+  document.getElementById("impBtn").onclick = function(){
+    document.getElementById("impText").value = "";
+    impMask.classList.add("show");
+  };
+  document.getElementById("impCancel").onclick = function(){ impMask.classList.remove("show"); };
+  document.getElementById("impOk").onclick = doImport;
+  impMask.addEventListener("click", function(e){ if(e.target === impMask) impMask.classList.remove("show"); });
+  document.getElementById("impFile").onchange = function(ev){
+    var f = ev.target.files && ev.target.files[0];
+    if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      document.getElementById("impText").value = String(rd.result || "");
+      toast("已读入文件，点「导入」生效");
+    };
+    rd.readAsText(f, "utf-8");
+  };
+
+  document.getElementById("qInput").addEventListener("input", function(){
+    if(currentTab() === "detail") renderDetail();
+  });
 
   var bakMask = document.getElementById("bakMask");
   var bakText = document.getElementById("bakText");
   document.getElementById("bakBtn").onclick = function(){
     bakText.value = JSON.stringify({ segs: segs, lastSub: lastSub });
-    document.getElementById("bakTitle").textContent = "备份 · 全选后复制";
+    document.getElementById("bakTitle").textContent = "备份 / 恢复";
     bakMask.classList.add("show");
     setTimeout(function(){ try{ bakText.select(); }catch(e){} }, 120);
-  };
-  document.getElementById("resBtn").onclick = function(){
-    bakText.value = "";
-    document.getElementById("bakTitle").textContent = "恢复 · 粘贴后点恢复";
-    bakMask.classList.add("show");
-    setTimeout(function(){ try{ bakText.focus(); }catch(e){} }, 120);
   };
   document.getElementById("bakClose").onclick = function(){ bakMask.classList.remove("show"); };
   document.getElementById("bakCopy").onclick = function(){
