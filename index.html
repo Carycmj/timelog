@@ -110,6 +110,21 @@
   .stack .s{width:100%}
   .daylab{font-size:9px;color:var(--dim);text-align:center;margin-top:4px;height:12px}
 
+  .donuts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:6px 0 2px}
+  .donut-cell{display:flex;flex-direction:column;align-items:center}
+  .donut-wrap{position:relative;width:118px;height:118px}
+  .donut-wrap.big{width:192px;height:192px}
+  .donut{width:100%;height:100%;border-radius:50%;background:#0b0e12;
+    -webkit-mask:radial-gradient(circle, transparent 0 52%, #000 52.5%);
+            mask:radial-gradient(circle, transparent 0 52%, #000 52.5%);}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;pointer-events:none}
+  .donut-big{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .donut-wrap.big .donut-big{font-size:30px}
+  .donut-unit{font-size:10px;color:var(--dim);margin-top:3px}
+  .donut-wrap.big .donut-unit{font-size:12px;margin-top:5px}
+  .donut-lab{font-size:10.5px;color:var(--dim);margin-top:8px;text-align:center}
+
   .mask{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}
   .mask.show{display:flex}
   .modal{background:var(--card);border-radius:18px;padding:18px;width:100%;max-width:380px;border:1px solid var(--line)}
@@ -446,7 +461,7 @@ function applyReuse(s, e, c, sc){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v8";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v9";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
@@ -729,24 +744,61 @@ function renderStats(){
 
   var chart = document.getElementById("statChart");
   var nDays = Math.min(dayCount, 60);
-  var out = "";
-  for(var i=0;i<nDays;i++){
-    var ts = from + i*DAY;
-    var map = st.dayMap[ymd(ts)] || {};
-    var segsHtml = "";
-    CATS.forEach(function(c){
-      var ms = map[c.n] || 0;
-      if(ms <= 0) return;
-      var h = Math.min(100, ms / DAY * 100);
-      segsHtml += '<div class="s" style="height:'+h.toFixed(2)+'%;background:'+c.c+'"></div>';
-    });
-    var d = new Date(ts);
-    var lab = (dayCount <= 7) ? WEEK[d.getDay()] : d.getDate();
-    out += '<div class="daycol"><div class="stack">'+segsHtml+'</div><div class="daylab">'+lab+'</div></div>';
+  var hint = document.getElementById("chartHint");
+
+  if(nDays <= 3){
+    var html = "";
+    for(var i=0;i<nDays;i++){
+      var ts = from + i*DAY;
+      var map = st.dayMap[ymd(ts)] || {};
+      var dayTotal = 0;
+      CATS.forEach(function(c){ dayTotal += (map[c.n] || 0); });
+      var stops = [], acc = 0;
+      CATS.forEach(function(c){
+        var ms = map[c.n] || 0;
+        if(ms <= 0) return;
+        var pp = dayTotal > 0 ? (ms / dayTotal * 100) : 0;
+        stops.push(c.c + " " + acc.toFixed(2) + "% " + (acc + pp).toFixed(2) + "%");
+        acc += pp;
+      });
+      var bg = stops.length ? ("conic-gradient(from -90deg, " + stops.join(",") + ")") : "#0b0e12";
+      var d0 = new Date(ts);
+      var lab0 = (nDays === 1) ? ""
+        : ((d0.getMonth()+1) + "/" + d0.getDate() + " 周" + WEEK[d0.getDay()]);
+      html += '<div class="donut-cell">'
+        + '<div class="donut-wrap' + (nDays === 1 ? " big" : "") + '">'
+        +   '<div class="donut" style="background:' + bg + '"></div>'
+        +   '<div class="donut-center">'
+        +     '<div class="donut-big">' + hours(dayTotal) + '</div>'
+        +     '<div class="donut-unit">小时</div>'
+        +   '</div>'
+        + '</div>'
+        + (lab0 ? '<div class="donut-lab">' + lab0 + '</div>' : '')
+        + '</div>';
+    }
+    chart.className = "donuts";
+    chart.innerHTML = html;
+    hint.textContent = "环形按各类别占当天的比例";
+  }else{
+    var out = "";
+    for(var j=0;j<nDays;j++){
+      var t2 = from + j*DAY;
+      var m2 = st.dayMap[ymd(t2)] || {};
+      var segsHtml = "";
+      CATS.forEach(function(c){
+        var ms = m2[c.n] || 0;
+        if(ms <= 0) return;
+        var hh = Math.min(100, ms / DAY * 100);
+        segsHtml += '<div class="s" style="height:' + hh.toFixed(2) + '%;background:' + c.c + '"></div>';
+      });
+      var dd = new Date(t2);
+      var lab2 = (nDays <= 7) ? WEEK[dd.getDay()] : dd.getDate();
+      out += '<div class="daycol"><div class="stack">' + segsHtml + '</div><div class="daylab">' + lab2 + '</div></div>';
+    }
+    chart.className = "chart";
+    chart.innerHTML = out;
+    hint.textContent = nDays > 60 ? "区间较长，只显示前 60 天" : "柱高按 24 小时算，没填满的部分是空白";
   }
-  chart.innerHTML = out;
-  document.getElementById("chartHint").textContent =
-    nDays > 60 ? "区间较长，只显示前 60 天" : "柱高按 24 小时算，没填满的部分是空白";
 }
 
 /* ---------- 总渲染 ---------- */
