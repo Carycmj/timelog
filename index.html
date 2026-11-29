@@ -242,6 +242,10 @@
     <div class="chart" id="statChart"></div>
     <div class="sub" id="chartHint" style="margin-top:10px">柱高按 24 小时算，没填满的部分是空白</div>
   </div>
+
+  <div style="text-align:center;margin:22px 0 4px">
+    <a href="about.html" style="color:#5a6472;font-size:12px;text-decoration:none">关于这个工具 →</a>
+  </div>
 </main>
 
 <nav class="tabbar">
@@ -465,7 +469,7 @@ function applyReuse(s, e, c, sc){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v10";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v11";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
