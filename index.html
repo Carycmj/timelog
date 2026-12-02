@@ -96,14 +96,15 @@
   .sum-name .cv.open{transform:rotate(90deg)}
   .sum-track{flex:1;height:8px;background:#0b0e12;border-radius:4px;overflow:hidden}
   .sum-fill{display:block;height:100%;border-radius:4px}
-  .sum-val{width:88px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;font-size:12px;flex:none}
+  .sum-val{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;font-size:12px;
+    flex:none;white-space:nowrap}
   .tsum .sum-row{cursor:default}
   .subrow2{display:flex;align-items:center;gap:9px;padding:7px 0 7px 16px;font-size:12px;
     color:var(--dim);border-bottom:1px dashed #232a33}
   .subrow2 .sn{width:72px;flex:none}
   .subrow2 .st{flex:1;height:5px;background:#0b0e12;border-radius:3px;overflow:hidden}
   .subrow2 .sf{display:block;height:100%;border-radius:3px}
-  .subrow2 .sv{width:88px;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+  .subrow2 .sv{text-align:right;font-variant-numeric:tabular-nums;flex:none;white-space:nowrap}
 
   .chart{display:flex;align-items:flex-end;gap:3px;height:140px;overflow-x:auto;padding-bottom:2px}
   .daycol{flex:1;min-width:9px;display:flex;flex-direction:column;height:100%}
@@ -545,7 +546,7 @@ function applyReuse(s, e, c, sc){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v13";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v14";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
@@ -1053,6 +1054,7 @@ function renderStats(){
   var dayCount = Math.max(1, Math.round((to - from) / DAY));
   var nowTs = Date.now();
   var elapsed = Math.max(0, Math.min(to, nowTs) - from);
+  var elapsedDays = Math.max(1, Math.min(dayCount, Math.ceil(elapsed / DAY)));
 
   var prevFrom = from - (to - from);
   var prevTotal = computeStats(prevFrom, Math.min(prevFrom + elapsed, from)).total;
@@ -1060,8 +1062,11 @@ function renderStats(){
   var diffTxt = (diff >= 0 ? "+" : "−") + hours(Math.abs(diff)) + "h";
 
   document.getElementById("statTotal").innerHTML = hours(st.total) + "<small>小时</small>";
+  var dayLabel = (elapsedDays < dayCount)
+    ? ("共 " + dayCount + " 天（已过 " + elapsedDays + " 天）")
+    : ("共 " + dayCount + " 天");
   document.getElementById("statSub").textContent =
-    "共 " + dayCount + " 天 · 平均每天 " + hours(st.total / dayCount) + " 小时 · 较上期 " + diffTxt;
+    dayLabel + " · 平均每天 " + hours(st.total / elapsedDays) + " 小时 · 较上期 " + diffTxt;
 
   var coverEl = document.getElementById("statCover");
   if(elapsed <= 0 || st.total <= 0){
@@ -1089,7 +1094,7 @@ function renderStats(){
       html += '<div class="sum-row" data-cat="'+c.n+'">'
         + '<span class="sum-name"><span class="cv'+(isOpen?" open":"")+'">▶</span>'+c.n+'</span>'
         + '<span class="sum-track"><span class="sum-fill" style="width:'+pct.toFixed(1)+'%;background:'+c.c+'"></span></span>'
-        + '<span class="sum-val">'+hours(ms)+'h · '+pct.toFixed(0)+'%</span>'
+        + '<span class="sum-val">'+pct.toFixed(0)+'% · '+(elapsedDays > 1 ? ("日均"+hours(ms/elapsedDays)+"h") : (hours(ms)+"h"))+'</span>'
         + '</div>';
       if(isOpen){
         var m = st.subs[c.n] || {};
@@ -1101,7 +1106,7 @@ function renderStats(){
           html += '<div class="subrow2">'
             + '<span class="sn">'+p[0]+'</span>'
             + '<span class="st"><span class="sf" style="width:'+sp.toFixed(1)+'%;background:'+c.c+';opacity:.55"></span></span>'
-            + '<span class="sv">'+hours(p[1])+'h · '+sp.toFixed(0)+'%</span>'
+            + '<span class="sv">'+sp.toFixed(0)+'% · '+(elapsedDays > 1 ? ("日均"+hours(p[1]/elapsedDays)+"h") : (hours(p[1])+"h"))+'</span>'
             + '</div>';
         });
       }
