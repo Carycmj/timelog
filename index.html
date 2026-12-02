@@ -235,6 +235,17 @@
 
   <div class="h1" style="margin-top:16px">今天的分布</div>
   <div class="card tsum" id="todaySummary"></div>
+
+  <div class="h1" style="margin-top:16px">每日提醒</div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:9px">
+      <input type="time" id="remTime" value="22:00"
+        style="flex:1;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+        border-radius:10px;padding:10px;font-size:15px;font-family:inherit;min-width:0">
+      <button class="btn" id="remBtn" style="flex:none">开启</button>
+    </div>
+    <div class="hint" id="remStatus" style="font-size:11.5px;color:#6b7684;line-height:1.65;margin-top:9px"></div>
+  </div>
 </main>
 
 <!-- ============ 统计 ============ -->
@@ -546,7 +557,7 @@ function applyReuse(s, e, c, sc){
 function renderMeta(){
   var now = new Date();
   document.getElementById("dateMain").textContent = fmtDateCN(now.getTime());
-  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v14";
+  document.getElementById("dateSub").textContent = now.getFullYear()+"年 · v15";
   document.getElementById("clockNow").textContent =
     pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
 
@@ -1336,9 +1347,94 @@ function exportCSV(){
   }
 }
 
+/* ---------- 每日提醒 ---------- */
+var REM_KEY = "tlog.rem";
+var rem = { on: false, hhmm: "22:00", last: "" };
+
+function loadRem(){
+  try{
+    var raw = localStorage.getItem(REM_KEY);
+    if(raw){
+      var o = JSON.parse(raw);
+      if(o){
+        rem.on = !!o.on;
+        rem.hhmm = o.hhmm || "22:00";
+        rem.last = o.last || "";
+      }
+    }
+  }catch(e){}
+}
+function saveRem(){
+  try{ localStorage.setItem(REM_KEY, JSON.stringify(rem)); }catch(e){}
+  syncRemCfg();
+}
+function syncRemCfg(){
+  try{
+    if(!window.caches) return;
+    caches.open("tlog-cfg").then(function(c){
+      return c.put("./cfg.json", new Response(JSON.stringify(rem), {
+        headers: { "Content-Type": "application/json" }
+      }));
+    }).catch(function(){});
+  }catch(e){}
+}
+function renderRem(){
+  var btn = document.getElementById("remBtn");
+  var st = document.getElementById("remStatus");
+  var inp = document.getElementById("remTime");
+  if(!btn || !st || !inp) return;
+  inp.value = rem.hhmm;
+  btn.textContent = rem.on ? "关闭" : "开启";
+  btn.style.background = rem.on ? "#2f6b3a" : "";
+  var msg;
+  if(!("Notification" in window)){
+    msg = "这个浏览器不支持通知，只能用手机自带的闹钟。";
+  }else if(rem.on){
+    msg = "每天 " + rem.hhmm + " 提醒补记。它靠浏览器后台唤醒，可能漏，建议同时用手机闹钟兜底。";
+  }else{
+    msg = "开启后到点提示补记。网页无法像闹钟那样准时，想要万无一失请用手机自带闹钟。";
+  }
+  st.textContent = msg;
+}
+function registerPeriodic(){
+  if(!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.ready.then(function(reg){
+    if(!("periodicSync" in reg)) return;
+    try{
+      reg.periodicSync.register("timelog-daily", { minInterval: 12*3600*1000 }).catch(function(){});
+    }catch(e){}
+  }).catch(function(){});
+}
+function notifyNow(){
+  if(!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.ready.then(function(reg){
+    if(reg.showNotification){
+      reg.showNotification("该补记了", {
+        body: "花 30 秒把今天的时间补一下",
+        icon: "./icon-192.png",
+        tag: "timelog-daily"
+      });
+    }
+  }).catch(function(){});
+}
+function checkReminder(){
+  if(!rem.on) return;
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
+  var now = new Date();
+  var today = ymd(now.getTime());
+  if(rem.last === today) return;
+  var p = rem.hhmm.split(":");
+  var target = (+p[0]) * 60 + (+p[1]);
+  if(now.getHours() * 60 + now.getMinutes() < target) return;
+  rem.last = today;
+  saveRem();
+  notifyNow();
+}
+
 /* ---------- 启动 ---------- */
 function init(){
   load();
+  loadRem();
 
   // 申请「持久存储」，让 Chrome 在空间紧张时优先不回收本页数据
   try{
@@ -1421,6 +1517,32 @@ function init(){
     if(currentTab() === "detail") renderDetail();
   });
 
+  document.getElementById("remTime").onchange = function(){
+    rem.hhmm = this.value || "22:00";
+    saveRem(); renderRem();
+  };
+  document.getElementById("remBtn").onclick = function(){
+    if(rem.on){
+      rem.on = false; saveRem(); renderRem(); toast("已关闭提醒");
+      return;
+    }
+    rem.hhmm = document.getElementById("remTime").value || "22:00";
+    var turnOn = function(){
+      rem.on = true; saveRem(); registerPeriodic(); renderRem();
+      toast("已开启 · 每天 " + rem.hhmm + " 提醒");
+    };
+    if(!("Notification" in window)){ toast("这个浏览器不支持通知"); return; }
+    if(Notification.permission === "granted"){ turnOn(); return; }
+    if(Notification.permission === "denied"){ toast("通知被禁止，请在浏览器设置里放开"); return; }
+    Notification.requestPermission().then(function(p){
+      if(p === "granted") turnOn();
+      else toast("没有授予通知权限");
+    }).catch(function(){ toast("申请权限失败"); });
+  };
+  renderRem();
+  syncRemCfg();
+  checkReminder();
+
   var bakMask = document.getElementById("bakMask");
   var bakText = document.getElementById("bakText");
   document.getElementById("bakBtn").onclick = function(){
@@ -1451,6 +1573,7 @@ function init(){
   render();
   setInterval(function(){
     renderMeta();
+    checkReminder();
     if(document.getElementById("viewRecord").classList.contains("active")){
       renderNow();
       renderTodaySummary();
@@ -1460,13 +1583,6 @@ function init(){
 init();
 
 })();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
-  });
-}
 </script>
 </body>
 </html>
